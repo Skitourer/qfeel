@@ -19,10 +19,10 @@ Forces are fractions of the joystick's maximum force, from `0.0` to `1.0`.
 | | `update_rate_hz` | 30 | force updates per second |
 | | `vendor_id`, `product_id` | 0x045E, 0x001B | preferred joystick (SideWinder FF2); otherwise the first force-feedback joystick |
 | `spring` | `minimum` | 0.15 | centring when stopped |
-| | `maximum` | 0.85 | centring at full speed |
+| | `maximum` | 0.6 | centring at full speed |
 | | `full_speed_kt` | 140 | indicated airspeed of the maximum centring |
 | | `roll_ratio` | 0.75 | roll centring relative to pitch |
-| `g_load` | `stiffness_per_g` | 0.15 | pitch centring added per G away from 1 G; 0 disables |
+| `g_load` | `stiffness_per_g` | 0.25 | pitch centring added per G away from 1 G; 0 disables |
 | `trim` | `pitch_travel` | 0.4 | stick travel at full elevator trim (fraction of half the travel); 0 disables |
 | | `roll_travel` | 0.3 | same for aileron trim |
 | | `invert_pitch`, `invert_roll` | false | reverse the direction of the trimmed centre |
