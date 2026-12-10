@@ -14,6 +14,7 @@ are fractions of the joystick's maximum force, then multiplied by the device gai
 | `VERTICAL SPEED` | feet per minute | touchdown |
 | `ELEVATOR TRIM PCT` | −1 to 1 (positive nose up) | trimmed centre |
 | `AILERON TRIM PCT` | −1 to 1 (positive right) | trimmed centre |
+| `G FORCE` | G | G stiffening |
 
 They are requested at every simulation frame; qfeel updates forces `update_rate_hz`
 times per second. Without data for more than one second (menus, loading screens,
@@ -32,6 +33,21 @@ roll   = spring × roll_ratio
 ```
 
 At half of `full_speed_kt`, the centring has covered a quarter of its range.
+
+## G stiffening
+
+With manual controls, holding a load factor takes elevator deflection, hence stick
+force, that grows with it ("stick force per g"): pulling hard feels heavy, which keeps
+the pilot from over-stressing the aircraft. The pitch centring grows with the load
+factor away from 1 G, both when pulling and when pushing towards 0 G:
+
+```
+pitch spring = min(1, spring + stiffness_per_g × |n − 1|)
+```
+
+The load factor n is filtered (time constant 0.3 s), so turbulence and touchdowns do
+not make the stiffness jitter while a steep turn or a pull-up is felt within a second.
+Roll centring is unchanged.
 
 ## Trimmed centre
 

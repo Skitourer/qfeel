@@ -5,6 +5,7 @@ maximum force, from 0 to 1. The physics behind each effect is described in
 ``docs/en/effects.md``.
 """
 
+import math
 from dataclasses import dataclass
 
 from qfeel.settings import Settings
@@ -32,6 +33,10 @@ TOUCHDOWN_MIN_AIRBORNE_S = 1.0
 # simulator moves slowly anyway, this only smooths the jump when a flight loads with
 # the trim already set (chosen by feel).
 TRIM_CENTRE_RATE_PER_S = 0.5
+# Time constant of the load factor filter: turbulence and touchdowns shake the load
+# factor several times per second, which would make the stiffness jitter; a pull-up
+# or a steep turn builds over a second or more (chosen by feel).
+LOAD_FACTOR_TIME_CONSTANT_S = 0.3
 
 
 def clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
@@ -52,6 +57,8 @@ class AircraftState:
     # ailerons.
     elevator_trim: float
     aileron_trim: float
+    # Vertical load factor in G: 1 in level flight, 2 in a 60 degree level turn.
+    load_factor: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,6 +89,25 @@ def spring_strength(airspeed_kt: float, settings: Settings) -> float:
     spring = settings.spring
     pressure_share = clamp((max(airspeed_kt, 0.0) / spring.full_speed_kt) ** 2)
     return spring.minimum + (spring.maximum - spring.minimum) * pressure_share
+
+
+def g_stiffening(load_factor: float, settings: Settings) -> float:
+    """Pitch stiffness added by a load factor away from 1 G.
+
+    With manual controls the elevator deflection, hence the stick force, needed to hold
+    a load factor grows with it ("stick force per g"): pulling hard feels heavy, which
+    keeps the pilot from over-stressing the aircraft. Pushing towards 0 G is loaded the
+    same way.
+    """
+    return settings.g_load.stiffness_per_g * abs(load_factor - 1.0)
+
+
+def smooth(
+    previous: float, target: float, elapsed_s: float, time_constant_s: float
+) -> float:
+    """First-order low-pass filter: ``previous`` moved towards ``target``."""
+    share = 1.0 - math.exp(-max(elapsed_s, 0.0) / time_constant_s)
+    return previous + (target - previous) * share
 
 
 def trim_centre(trim: float, travel: float, invert: bool) -> float:
@@ -131,16 +157,25 @@ class ForceModel:
         self._centre_pitch = 0.0
         self._centre_roll = 0.0
         self._last_update_s: float | None = None
+        self._load_factor = 1.0
 
     def update(self, state: AircraftState, *, now_s: float) -> Forces:
         """Return the forces for ``state`` read at ``now_s`` (monotonic seconds)."""
         settings = self._settings
+        elapsed_s = 0.0 if self._last_update_s is None else now_s - self._last_update_s
+        self._last_update_s = now_s
         spring = spring_strength(state.indicated_airspeed_kt, settings)
+        self._load_factor = smooth(
+            self._load_factor,
+            state.load_factor,
+            elapsed_s,
+            LOAD_FACTOR_TIME_CONSTANT_S,
+        )
         rumble, rumble_period = taxi_rumble(state, settings)
         stalling = state.stall_warning and not state.on_ground
-        self._move_centres(state, now_s)
+        self._move_centres(state, elapsed_s)
         forces = Forces(
-            spring_pitch=spring,
+            spring_pitch=clamp(spring + g_stiffening(self._load_factor, settings)),
             spring_roll=spring * settings.spring.roll_ratio,
             centre_pitch=self._centre_pitch,
             centre_roll=self._centre_roll,
@@ -160,9 +195,7 @@ class ForceModel:
         """Vertical speed of the last airborne update (negative when descending)."""
         return self._last_airborne_vertical_speed_fpm
 
-    def _move_centres(self, state: AircraftState, now_s: float) -> None:
-        elapsed_s = 0.0 if self._last_update_s is None else now_s - self._last_update_s
-        self._last_update_s = now_s
+    def _move_centres(self, state: AircraftState, elapsed_s: float) -> None:
         max_step = TRIM_CENTRE_RATE_PER_S * max(elapsed_s, 0.0)
         trim = self._settings.trim
         pitch = trim_centre(state.elevator_trim, trim.pitch_travel, trim.invert_pitch)

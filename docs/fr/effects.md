@@ -15,6 +15,7 @@ joystick, puis multipliées par le gain du périphérique.
 | `VERTICAL SPEED` | pieds par minute | toucher |
 | `ELEVATOR TRIM PCT` | −1 à 1 (positif à cabrer) | centre compensé |
 | `AILERON TRIM PCT` | −1 à 1 (positif à droite) | centre compensé |
+| `G FORCE` | G | durcissement sous G |
 
 Elles sont demandées à chaque image de simulation ; qfeel met à jour les forces
 `update_rate_hz` fois par seconde. Sans données depuis plus d'une seconde (menus,
@@ -34,6 +35,22 @@ roulis  = ressort × roll_ratio
 ```
 
 À la moitié de `full_speed_kt`, le centrage a parcouru un quart de sa plage.
+
+## Durcissement sous G
+
+Avec des commandes manuelles, tenir un facteur de charge demande un braquage de la
+profondeur, donc un effort au manche, qui grandit avec lui (« effort par g ») : tirer
+fort est lourd, ce qui empêche le pilote de surcharger l'avion. Le centrage en tangage
+augmente avec l'écart du facteur de charge à 1 G, en tirant comme en poussant vers
+0 G :
+
+```
+ressort tangage = min(1, ressort + stiffness_per_g × |n − 1|)
+```
+
+Le facteur de charge n est filtré (constante de temps 0,3 s) : la turbulence et les
+atterrissages ne font pas trembler la raideur, alors qu'un virage serré ou une
+ressource se sent en moins d'une seconde. Le centrage en roulis ne change pas.
 
 ## Centre compensé
 

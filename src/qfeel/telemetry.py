@@ -18,6 +18,7 @@ VARIABLES: tuple[Variable, ...] = (
     # between the limits, so its neutral is not known.
     Variable("ELEVATOR TRIM PCT", "percent over 100"),
     Variable("AILERON TRIM PCT", "percent over 100"),
+    Variable("G FORCE", "gforce"),
 )
 
 
@@ -33,6 +34,7 @@ def state_from_values(values: Sequence[float]) -> AircraftState:
         vertical_speed,
         elevator_trim,
         aileron_trim,
+        load_factor,
     ) = values
     return AircraftState(
         indicated_airspeed_kt=airspeed,
@@ -42,4 +44,5 @@ def state_from_values(values: Sequence[float]) -> AircraftState:
         vertical_speed_fpm=vertical_speed,
         elevator_trim=elevator_trim,
         aileron_trim=aileron_trim,
+        load_factor=load_factor,
     )

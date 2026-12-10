@@ -300,6 +300,7 @@ src/qfeel/
 | Term | Meaning |
 |---|---|
 | spring | centring force, grows with indicated airspeed (dynamic pressure) |
+| G stiffening | pitch spring added by the load factor away from 1 G |
 | trimmed centre | spring centre moved to the trimmed elevator and aileron position |
 | damper | permanent damping |
 | stall buffet | vibration while the stall warning is on |

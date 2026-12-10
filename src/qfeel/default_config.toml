@@ -23,6 +23,11 @@ full_speed_kt = 140
 # Roll centring relative to pitch (ailerons are usually lighter than the elevator).
 roll_ratio = 0.75
 
+[g_load]
+# Pitch centring added per G away from 1 G (pull-up, steep turn, push-over).
+# At 2 G the pitch centring grows by this much; 0 disables the effect.
+stiffness_per_g = 0.15
+
 [trim]
 # Stick travel from the middle, as a fraction of half the travel, when the trim is at
 # its limit: the stick then rests at the trimmed position. 0 keeps the centre in the
