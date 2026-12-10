@@ -11,6 +11,7 @@ SimConnect and turns it into forces you feel in the stick:
 
 - **centring that stiffens with airspeed**, like real controls loaded by dynamic
   pressure (the "q-feel" the project is named after);
+- **pitch forces that grow with G** in steep turns and pull-ups;
 - a **centre that follows the trim**, so a trimmed aircraft needs no held force;
 - light permanent **damping**;
 - **stall buffet** when the stall warning sounds;

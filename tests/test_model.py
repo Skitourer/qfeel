@@ -1,12 +1,15 @@
 import pytest
 
 from qfeel.model import (
+    LOAD_FACTOR_TIME_CONSTANT_S,
     TAXI_FAST_PERIOD_MS,
     TAXI_SLOW_PERIOD_MS,
     TRIM_CENTRE_RATE_PER_S,
     AircraftState,
     ForceModel,
     clamp,
+    g_stiffening,
+    smooth,
     spring_strength,
     taxi_rumble,
     touchdown_jolt,
@@ -28,6 +31,7 @@ def state(
     vertical_speed: float = 0.0,
     elevator_trim: float = 0.0,
     aileron_trim: float = 0.0,
+    load_factor: float = 1.0,
 ) -> AircraftState:
     return AircraftState(
         airspeed,
@@ -37,6 +41,7 @@ def state(
         vertical_speed,
         elevator_trim,
         aileron_trim,
+        load_factor,
     )
 
 
@@ -183,3 +188,50 @@ def test_trim_centre_moves_smoothly(settings: Settings) -> None:
     later = model.update(full_trim, now_s=0.1)
     assert first.centre_pitch == 0
     assert later.centre_pitch == pytest.approx(TRIM_CENTRE_RATE_PER_S * 0.1)
+
+
+def test_no_stiffening_at_one_g(settings: Settings) -> None:
+    assert g_stiffening(1.0, settings) == 0
+
+
+def test_stiffening_grows_with_load_factor_both_ways(settings: Settings) -> None:
+    per_g = settings.g_load.stiffness_per_g
+    assert g_stiffening(3.0, settings) == pytest.approx(2 * per_g)
+    assert g_stiffening(0.0, settings) == pytest.approx(per_g)
+
+
+def test_smooth_reaches_63_percent_after_one_time_constant() -> None:
+    assert smooth(1.0, 2.0, 0.0, 0.3) == 1.0
+    assert smooth(1.0, 2.0, 0.3, 0.3) == pytest.approx(1.632, abs=1e-3)
+
+
+def test_sustained_g_stiffens_only_the_pitch_spring(settings: Settings) -> None:
+    model = ForceModel(settings)
+    level = model.update(state(airspeed=100, on_ground=False), now_s=0.0)
+    turning = state(airspeed=100, on_ground=False, load_factor=2.0)
+    forces = level
+    for step in range(1, 31):
+        forces = model.update(turning, now_s=step * 0.1)
+    expected = level.spring_pitch + settings.g_load.stiffness_per_g
+    assert forces.spring_pitch == pytest.approx(expected, abs=1e-3)
+    assert forces.spring_roll == level.spring_roll
+
+
+def test_g_spike_barely_stiffens(settings: Settings) -> None:
+    model = ForceModel(settings)
+    level = model.update(state(airspeed=100, on_ground=False), now_s=0.0)
+    spike = model.update(
+        state(airspeed=100, on_ground=False, load_factor=3.0), now_s=0.033
+    )
+    full = 2 * settings.g_load.stiffness_per_g
+    assert spike.spring_pitch - level.spring_pitch < full * 0.15
+    assert LOAD_FACTOR_TIME_CONSTANT_S > 0.033
+
+
+def test_pitch_spring_never_exceeds_full_force(settings: Settings) -> None:
+    model = ForceModel(settings)
+    pulling = state(airspeed=300, on_ground=False, load_factor=9.0)
+    forces = model.update(pulling, now_s=0.0)
+    for step in range(1, 30):
+        forces = model.update(pulling, now_s=step * 0.1)
+    assert forces.spring_pitch == 1.0

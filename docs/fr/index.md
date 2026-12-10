@@ -11,6 +11,7 @@ SimConnect et joue des forces dans le manche :
 | Effet | Quand | Croît avec |
 |---|---|---|
 | Centrage (ressort) | toujours | carré de la vitesse indiquée (pression dynamique) |
+| Durcissement sous G | en vol | facteur de charge |
 | Centre compensé | toujours | trim de profondeur et d'ailerons |
 | Amortissement | toujours | constant |
 | Tremblement de décrochage | alarme de décrochage, en vol | constant |

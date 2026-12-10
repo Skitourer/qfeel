@@ -46,6 +46,13 @@ class SpringSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class GLoadSettings:
+    """Pitch stiffness added by the load factor."""
+
+    stiffness_per_g: float = field(metadata=_limits(*FRACTION))
+
+
+@dataclass(frozen=True, slots=True)
 class TrimSettings:
     """Spring centre moved to the trimmed position."""
 
@@ -99,6 +106,7 @@ class Settings:
 
     device: DeviceSettings
     spring: SpringSettings
+    g_load: GLoadSettings
     trim: TrimSettings
     damper: DamperSettings
     stall: StallSettings

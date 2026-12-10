@@ -8,7 +8,7 @@ from qfeel.telemetry import VARIABLES, state_from_values
 
 
 def test_values_become_a_state() -> None:
-    values = [95.0, 0.0, 101.0, 1.0, -250.0, 0.25, -0.1]
+    values = [95.0, 0.0, 101.0, 1.0, -250.0, 0.25, -0.1, 1.4]
     assert state_from_values(values) == AircraftState(
         indicated_airspeed_kt=95.0,
         on_ground=False,
@@ -17,6 +17,7 @@ def test_values_become_a_state() -> None:
         vertical_speed_fpm=-250.0,
         elevator_trim=0.25,
         aileron_trim=-0.1,
+        load_factor=1.4,
     )
 
 
@@ -35,4 +36,5 @@ def test_demo_covers_every_effect() -> None:
     assert any(s.stall_warning and not s.on_ground for s in states)
     assert max(s.indicated_airspeed_kt for s in states) >= 140
     assert any(s.elevator_trim > 0 and not s.on_ground for s in states)
+    assert any(s.load_factor > 1.5 and not s.on_ground for s in states)
     assert any(not a.on_ground and b.on_ground for a, b in itertools.pairwise(states))
