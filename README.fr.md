@@ -11,6 +11,8 @@ SimConnect et le transforme en forces ressenties dans le manche :
 
 - **centrage qui durcit avec la vitesse**, comme de vraies commandes chargées par la
   pression dynamique (le « q-feel » qui donne son nom au projet) ;
+- un **centre qui suit le compensateur (trim)** : un avion compensé ne demande aucun
+  effort tenu ;
 - léger **amortissement** permanent ;
 - **tremblement de décrochage** quand l'alarme de décrochage sonne ;
 - **vibration de roulage** qui croît avec la vitesse au sol ;

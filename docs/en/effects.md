@@ -12,6 +12,8 @@ are fractions of the joystick's maximum force, then multiplied by the device gai
 | `GROUND VELOCITY` | knots | taxi rumble |
 | `STALL WARNING` | bool | stall buffet |
 | `VERTICAL SPEED` | feet per minute | touchdown |
+| `ELEVATOR TRIM PCT` | −1 to 1 (positive nose up) | trimmed centre |
+| `AILERON TRIM PCT` | −1 to 1 (positive right) | trimmed centre |
 
 They are requested at every simulation frame; qfeel updates forces `update_rate_hz`
 times per second. Without data for more than one second (menus, loading screens,
@@ -30,6 +32,22 @@ roll   = spring × roll_ratio
 ```
 
 At half of `full_speed_kt`, the centring has covered a quarter of its range.
+
+## Trimmed centre
+
+With reversible controls, trim cancels the hinge moment at the trimmed elevator or
+aileron position: the stick rests there instead of in the middle, and a trimmed
+aircraft needs no held force. The spring centre follows the trim:
+
+```
+centre = trim × travel        (travel: pitch_travel or roll_travel)
+```
+
+The centre is a fraction of the half-travel from the middle: positive is aft for pitch
+(nose-up trim), right for roll. It moves at most half a half-travel per second, so
+loading a flight with the trim already set does not jerk the stick. `invert_pitch` and
+`invert_roll` reverse a direction; a travel of 0 keeps the centre in the middle, for
+aircraft whose controls do not move with trim (most airliners).
 
 ## Damping
 

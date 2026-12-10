@@ -23,6 +23,17 @@ full_speed_kt = 140
 # Roll centring relative to pitch (ailerons are usually lighter than the elevator).
 roll_ratio = 0.75
 
+[trim]
+# Stick travel from the middle, as a fraction of half the travel, when the trim is at
+# its limit: the stick then rests at the trimmed position. 0 keeps the centre in the
+# middle (aircraft whose stick does not move with trim, such as most airliners).
+pitch_travel = 0.4
+roll_travel = 0.3
+# Reverse the direction if nose-up trim moves the centre forward instead of aft, or
+# right trim moves it left.
+invert_pitch = false
+invert_roll = false
+
 [damper]
 # Permanent damping: makes the stick feel heavier when moved quickly.
 strength = 0.12

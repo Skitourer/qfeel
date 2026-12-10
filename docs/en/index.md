@@ -11,6 +11,7 @@ and plays forces in the stick:
 | Effect | When | Grows with |
 |---|---|---|
 | Centring (spring) | always | indicated airspeed squared (dynamic pressure) |
+| Trimmed centre | always | elevator and aileron trim |
 | Damping | always | constant |
 | Stall buffet | stall warning on, in flight | constant |
 | Taxi rumble | on the ground, moving | ground speed |

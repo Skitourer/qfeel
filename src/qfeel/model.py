@@ -28,6 +28,10 @@ TOUCHDOWN_MIN_SHARE = 0.25
 # firm landing MSFS 2024 reports the wheels leaving and touching the ground every 0.3
 # to 0.5 s (recorded in a flight log); a real bounce stays airborne for seconds.
 TOUCHDOWN_MIN_AIRBORNE_S = 1.0
+# Fastest movement of the trimmed centre, in half-travels per second: trim in the
+# simulator moves slowly anyway, this only smooths the jump when a flight loads with
+# the trim already set (chosen by feel).
+TRIM_CENTRE_RATE_PER_S = 0.5
 
 
 def clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
@@ -44,14 +48,24 @@ class AircraftState:
     ground_speed_kt: float
     stall_warning: bool
     vertical_speed_fpm: float
+    # Trim from -1 to 1: positive is nose up for the elevator, right wing down for the
+    # ailerons.
+    elevator_trim: float
+    aileron_trim: float
 
 
 @dataclass(frozen=True, slots=True)
 class Forces:
-    """Force commands for one update; ``touchdown_jolt`` is 0 except at touchdown."""
+    """Force commands for one update; ``touchdown_jolt`` is 0 except at touchdown.
+
+    Spring centres are fractions of the half-travel from the middle of the stick, from
+    -1 to 1: positive is aft for pitch, right for roll.
+    """
 
     spring_pitch: float
     spring_roll: float
+    centre_pitch: float
+    centre_roll: float
     stall_buffet: float
     taxi_rumble: float
     taxi_period_ms: int
@@ -68,6 +82,21 @@ def spring_strength(airspeed_kt: float, settings: Settings) -> float:
     spring = settings.spring
     pressure_share = clamp((max(airspeed_kt, 0.0) / spring.full_speed_kt) ** 2)
     return spring.minimum + (spring.maximum - spring.minimum) * pressure_share
+
+
+def trim_centre(trim: float, travel: float, invert: bool) -> float:
+    """Spring centre for a trim position, so the trimmed stick needs no held force.
+
+    With reversible controls, trim (tab or spring) cancels the hinge moment at the
+    trimmed elevator or aileron position: the stick rests there, not in the middle.
+    """
+    centre = clamp(trim, -1.0, 1.0) * travel
+    return -centre if invert else centre
+
+
+def move_towards(current: float, target: float, max_step: float) -> float:
+    """``current`` moved towards ``target`` by at most ``max_step``."""
+    return current + clamp(target - current, -max_step, max_step)
 
 
 def taxi_rumble(state: AircraftState, settings: Settings) -> tuple[float, int]:
@@ -99,6 +128,9 @@ class ForceModel:
         self._was_on_ground = True
         self._last_airborne_vertical_speed_fpm = 0.0
         self._airborne_since_s = 0.0
+        self._centre_pitch = 0.0
+        self._centre_roll = 0.0
+        self._last_update_s: float | None = None
 
     def update(self, state: AircraftState, *, now_s: float) -> Forces:
         """Return the forces for ``state`` read at ``now_s`` (monotonic seconds)."""
@@ -106,9 +138,12 @@ class ForceModel:
         spring = spring_strength(state.indicated_airspeed_kt, settings)
         rumble, rumble_period = taxi_rumble(state, settings)
         stalling = state.stall_warning and not state.on_ground
+        self._move_centres(state, now_s)
         forces = Forces(
             spring_pitch=spring,
             spring_roll=spring * settings.spring.roll_ratio,
+            centre_pitch=self._centre_pitch,
+            centre_roll=self._centre_roll,
             stall_buffet=settings.stall.strength if stalling else 0.0,
             taxi_rumble=rumble,
             taxi_period_ms=rumble_period,
@@ -124,6 +159,16 @@ class ForceModel:
     def last_touchdown_rate_fpm(self) -> float:
         """Vertical speed of the last airborne update (negative when descending)."""
         return self._last_airborne_vertical_speed_fpm
+
+    def _move_centres(self, state: AircraftState, now_s: float) -> None:
+        elapsed_s = 0.0 if self._last_update_s is None else now_s - self._last_update_s
+        self._last_update_s = now_s
+        max_step = TRIM_CENTRE_RATE_PER_S * max(elapsed_s, 0.0)
+        trim = self._settings.trim
+        pitch = trim_centre(state.elevator_trim, trim.pitch_travel, trim.invert_pitch)
+        roll = trim_centre(state.aileron_trim, trim.roll_travel, trim.invert_roll)
+        self._centre_pitch = move_towards(self._centre_pitch, pitch, max_step)
+        self._centre_roll = move_towards(self._centre_roll, roll, max_step)
 
     def _touchdown(self, state: AircraftState, now_s: float) -> float:
         # The vertical speed at contact is the last one read in the air: on the ground

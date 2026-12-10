@@ -3,12 +3,14 @@ import pytest
 from qfeel.model import (
     TAXI_FAST_PERIOD_MS,
     TAXI_SLOW_PERIOD_MS,
+    TRIM_CENTRE_RATE_PER_S,
     AircraftState,
     ForceModel,
     clamp,
     spring_strength,
     taxi_rumble,
     touchdown_jolt,
+    trim_centre,
 )
 from qfeel.settings import Settings, load_settings
 
@@ -24,9 +26,17 @@ def state(
     ground_speed: float = 0.0,
     stall_warning: bool = False,
     vertical_speed: float = 0.0,
+    elevator_trim: float = 0.0,
+    aileron_trim: float = 0.0,
 ) -> AircraftState:
     return AircraftState(
-        airspeed, on_ground, ground_speed, stall_warning, vertical_speed
+        airspeed,
+        on_ground,
+        ground_speed,
+        stall_warning,
+        vertical_speed,
+        elevator_trim,
+        aileron_trim,
     )
 
 
@@ -143,3 +153,33 @@ def test_bounce_after_a_long_hop_gives_a_new_jolt(settings: Settings) -> None:
 def test_no_touchdown_when_starting_on_the_ground(settings: Settings) -> None:
     forces = ForceModel(settings).update(state(vertical_speed=-500), now_s=0.0)
     assert forces.touchdown_jolt == 0
+
+
+def test_trim_centre_follows_trim_within_its_travel() -> None:
+    assert trim_centre(0.0, 0.4, invert=False) == 0
+    assert trim_centre(0.5, 0.4, invert=False) == pytest.approx(0.2)
+    assert trim_centre(-1.0, 0.4, invert=False) == pytest.approx(-0.4)
+    assert trim_centre(1.3, 0.4, invert=False) == pytest.approx(0.4)
+
+
+def test_trim_centre_can_be_reversed_or_disabled() -> None:
+    assert trim_centre(0.5, 0.4, invert=True) == pytest.approx(-0.2)
+    assert trim_centre(0.5, 0.0, invert=False) == 0
+
+
+def test_nose_up_trim_moves_the_pitch_centre_aft(settings: Settings) -> None:
+    model = ForceModel(settings)
+    model.update(state(airspeed=100, on_ground=False), now_s=0.0)
+    trimmed = state(airspeed=100, on_ground=False, elevator_trim=0.5, aileron_trim=-0.5)
+    forces = model.update(trimmed, now_s=10.0)
+    assert forces.centre_pitch == pytest.approx(0.5 * settings.trim.pitch_travel)
+    assert forces.centre_roll == pytest.approx(-0.5 * settings.trim.roll_travel)
+
+
+def test_trim_centre_moves_smoothly(settings: Settings) -> None:
+    model = ForceModel(settings)
+    full_trim = state(airspeed=100, on_ground=False, elevator_trim=1.0)
+    first = model.update(full_trim, now_s=0.0)
+    later = model.update(full_trim, now_s=0.1)
+    assert first.centre_pitch == 0
+    assert later.centre_pitch == pytest.approx(TRIM_CENTRE_RATE_PER_S * 0.1)
