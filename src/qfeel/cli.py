@@ -146,7 +146,9 @@ def _play_demo(joystick: Joystick, settings: Settings, speed: float) -> None:
         LOG.info("demo: %s", phase.name)
         start = time.monotonic()
         while (elapsed := (time.monotonic() - start) * speed) < phase.duration_s:
-            joystick.apply(model.update(phase.state_at(elapsed)))
+            joystick.apply(
+                model.update(phase.state_at(elapsed), now_s=time.monotonic())
+            )
             time.sleep(period)
 
 
@@ -219,7 +221,7 @@ def _follow_flight(
         if state is None or silence > STALE_AFTER_S:
             joystick.relax()
         else:
-            forces = model.update(state)
+            forces = model.update(state, now_s=started)
             joystick.apply(forces)
             if forces.touchdown_jolt:
                 LOG.info(
