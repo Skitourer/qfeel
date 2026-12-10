@@ -20,6 +20,7 @@ flowchart LR
 | `simconnect.py` | liaison ctypes, décodage des messages, recherche de la DLL | unitaires (décodage, recherche) |
 | `demo.py` | scénario du vol de démonstration | unitaires |
 | `joystick.py` | effets SDL2 et surveillance | à la main (`qfeel --demo`) |
+| `logfiles.py` | noms des journaux, rotation des journaux de debug | unitaires (pur) |
 | `cli.py` | ligne de commande, boucles sur le joystick et le simulateur | à la main (vol réel) |
 
 Les règles vivent dans les modules purs ; les adaptateurs ne font que transmettre les

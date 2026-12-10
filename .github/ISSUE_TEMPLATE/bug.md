@@ -7,6 +7,7 @@ about: Something does not work as expected
 
 **What was expected**
 
-**Log** (attach `%LOCALAPPDATA%\qfeel\qfeel.log`, ideally from a run with `--debug`)
+**Log** (attach the latest `%LOCALAPPDATA%\qfeel\qfeel-debug-*.log` from a run with
+`--debug`, or else `qfeel.log`)
 
 **Acceptance criteria**

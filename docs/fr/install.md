@@ -49,8 +49,10 @@ qfeel attend le simulateur, applique les forces pendant les vols et s'arrête qu
 MSFS se ferme. Lancez-le avant ou après MSFS, au choix. `uv run qfeelw` fait la même
 chose sans fenêtre de console.
 
-Le journal est écrit dans `%LOCALAPPDATA%\qfeel\qfeel.log` ; `--debug` y ajoute chaque
-valeur lue et envoyée. Joignez-le aux signalements de bugs.
+Le journal est écrit dans `%LOCALAPPDATA%\qfeel\qfeel.log`, remplacé à chaque lancement.
+Avec `--debug`, chaque valeur lue et envoyée est aussi journalisée, dans un fichier daté
+qui lui est propre (`qfeel-debug-AAAAMMJJ-HHMMSS.log`, les 5 plus récents sont gardés) :
+un lancement suivant ne l'efface pas. Joignez le journal aux signalements de bugs.
 
 ## Affectations du joystick dans MSFS
 

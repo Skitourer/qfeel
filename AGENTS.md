@@ -276,7 +276,8 @@ uv run poe docs               # strict docs build, EN then FR, into site/
 uv run poe docs-serve         # live preview of the English docs
 ```
 
-Log file: `%LOCALAPPDATA%/qfeel/qfeel.log`. `SimConnect.dll` is never committed nor
+Log file: `%LOCALAPPDATA%/qfeel/qfeel.log`; `--debug` runs write
+`qfeel-debug-<date>.log` instead (5 kept). `SimConnect.dll` is never committed nor
 shipped (ADR 0002).
 
 ### Layout
@@ -290,6 +291,7 @@ src/qfeel/
   simconnect.py       ctypes binding to SimConnect.dll, message parser, DLL lookup
   joystick.py         SDL2 haptic effects, watchdog against MSFS resets (hardware)
   demo.py             demo flight scenario
+  logfiles.py         log file names and debug log rotation (pure)
   cli.py              command line and loops (adapter)
 ```
 
