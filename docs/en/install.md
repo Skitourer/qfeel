@@ -46,8 +46,10 @@ qfeel waits for the simulator, applies forces during flights and exits when MSFS
 closes. Start it before or after MSFS, as you like. `uv run qfeelw` does the same
 without a console window.
 
-The log is written to `%LOCALAPPDATA%\qfeel\qfeel.log`; `--debug` adds every value
-read and sent. Attach it to bug reports.
+The log is written to `%LOCALAPPDATA%\qfeel\qfeel.log`, replaced at each run. With
+`--debug`, every value read and sent is logged too, in a dated file of its own
+(`qfeel-debug-YYYYMMDD-HHMMSS.log`, the 5 most recent are kept), so a later run does
+not erase it. Attach the log to bug reports.
 
 ## Joystick bindings in MSFS
 

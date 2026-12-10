@@ -20,6 +20,7 @@ flowchart LR
 | `simconnect.py` | ctypes binding, message parser, DLL lookup | unit (parser, lookup) |
 | `demo.py` | demo flight scenario | unit |
 | `joystick.py` | SDL2 effects and watchdog | by hand (`qfeel --demo`) |
+| `logfiles.py` | log file names, debug log rotation | unit (pure) |
 | `cli.py` | command line, loops over devices and simulator | by hand (real flight) |
 
 The rules live in the pure modules; the adapters only move data between the

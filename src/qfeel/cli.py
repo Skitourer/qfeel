@@ -8,11 +8,13 @@ import logging
 import os
 import sys
 import time
+from datetime import datetime
 from importlib.metadata import version
 from pathlib import Path
 
 from qfeel import demo, telemetry
 from qfeel.joystick import DeviceError, Joystick
+from qfeel.logfiles import debug_logs_to_delete, log_name
 from qfeel.model import ForceModel
 from qfeel.settings import (
     Settings,
@@ -99,15 +101,20 @@ def _write_config(path: Path) -> int:
     return 0
 
 
-def _log_file() -> Path:
+def _log_folder() -> Path:
     base = os.environ.get("LOCALAPPDATA")
     folder = Path(base) if base else Path.home() / ".local" / "state"
-    return folder / "qfeel" / "qfeel.log"
+    return folder / "qfeel"
 
 
 def _setup_logging(debug: bool) -> None:
-    log_file = _log_file()
-    log_file.parent.mkdir(parents=True, exist_ok=True)
+    folder = _log_folder()
+    folder.mkdir(parents=True, exist_ok=True)
+    if debug:
+        existing = [path.name for path in folder.iterdir()]
+        for name in debug_logs_to_delete(existing):
+            (folder / name).unlink()
+    log_file = folder / log_name(debug, datetime.now())
     handlers: list[logging.Handler] = [
         logging.FileHandler(log_file, mode="w", encoding="utf-8")
     ]
