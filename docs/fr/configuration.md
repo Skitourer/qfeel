@@ -22,6 +22,9 @@ Les forces sont des fractions de la force maximale du joystick, de `0.0` à `1.0
 | | `maximum` | 0.85 | centrage à pleine vitesse |
 | | `full_speed_kt` | 140 | vitesse indiquée du centrage maximal |
 | | `roll_ratio` | 0.75 | centrage en roulis par rapport au tangage |
+| `trim` | `pitch_travel` | 0.4 | course du manche au trim de profondeur maximal (fraction de la demi-course) ; 0 désactive |
+| | `roll_travel` | 0.3 | idem pour le trim d'ailerons |
+| | `invert_pitch`, `invert_roll` | false | inversent le sens du centre compensé |
 | `damper` | `strength` | 0.12 | amortissement permanent |
 | `stall` | `strength` | 0.45 | tremblement de décrochage |
 | | `period_ms` | 70 | période du tremblement (70 ms ≈ 14 Hz) |

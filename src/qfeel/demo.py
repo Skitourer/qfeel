@@ -24,6 +24,7 @@ def _state(
     ground_speed: float,
     stall_warning: bool = False,
     vertical_speed: float = 0.0,
+    elevator_trim: float = 0.0,
 ) -> AircraftState:
     return AircraftState(
         indicated_airspeed_kt=airspeed,
@@ -31,6 +32,8 @@ def _state(
         ground_speed_kt=ground_speed,
         stall_warning=stall_warning,
         vertical_speed_fpm=vertical_speed,
+        elevator_trim=elevator_trim,
+        aileron_trim=0.0,
     )
 
 
@@ -40,6 +43,11 @@ PHASES: tuple[Phase, ...] = (
     Phase("Take-off roll", 8, lambda t: _state(t * 12, True, t * 12)),
     Phase("Climb at 100 kt", 5, lambda t: _state(100, False, 100, vertical_speed=700)),
     Phase("Cruise at 140 kt", 5, lambda t: _state(140, False, 140)),
+    Phase(
+        "Cruise, trimmed nose up: the stick settles aft",
+        6,
+        lambda t: _state(140, False, 140, elevator_trim=0.8),
+    ),
     Phase(
         "Slowing down",
         6,

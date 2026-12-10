@@ -13,6 +13,8 @@ joystick, puis multipliées par le gain du périphérique.
 | `GROUND VELOCITY` | nœuds | roulage |
 | `STALL WARNING` | booléen | tremblement de décrochage |
 | `VERTICAL SPEED` | pieds par minute | toucher |
+| `ELEVATOR TRIM PCT` | −1 à 1 (positif à cabrer) | centre compensé |
+| `AILERON TRIM PCT` | −1 à 1 (positif à droite) | centre compensé |
 
 Elles sont demandées à chaque image de simulation ; qfeel met à jour les forces
 `update_rate_hz` fois par seconde. Sans données depuis plus d'une seconde (menus,
@@ -32,6 +34,24 @@ roulis  = ressort × roll_ratio
 ```
 
 À la moitié de `full_speed_kt`, le centrage a parcouru un quart de sa plage.
+
+## Centre compensé
+
+Avec des commandes réversibles, le compensateur (trim) annule le moment de charnière à
+la position compensée de la gouverne de profondeur ou des ailerons : le manche y reste
+au lieu de revenir au milieu, et un avion compensé ne demande aucun effort tenu. Le
+centre du ressort suit le trim :
+
+```
+centre = trim × course        (course : pitch_travel ou roll_travel)
+```
+
+Le centre est une fraction de la demi-course depuis le milieu : positif vers l'arrière
+en tangage (trim à cabrer), vers la droite en roulis. Il se déplace d'au plus la
+moitié de la demi-course par seconde : charger un vol avec le trim déjà réglé ne secoue pas le
+manche. `invert_pitch` et `invert_roll` inversent un sens ; une course de 0 garde le
+centre au milieu, pour les avions dont les commandes ne bougent pas avec le trim (la
+plupart des avions de ligne).
 
 ## Amortissement
 

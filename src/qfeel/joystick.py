@@ -92,7 +92,12 @@ class Joystick:
 
     def apply(self, forces: Forces) -> None:
         """Send the forces of one update."""
-        self._set_spring(forces.spring_pitch, forces.spring_roll)
+        self._set_spring(
+            forces.spring_pitch,
+            forces.spring_roll,
+            forces.centre_pitch,
+            forces.centre_roll,
+        )
         self._set_vibration(self._stall, "stall", forces.stall_buffet)
         self._set_vibration(
             self._taxi, "taxi", forces.taxi_rumble, forces.taxi_period_ms
@@ -177,9 +182,24 @@ class Joystick:
         ):
             LOG.warning("effect update refused: %s", _sdl_error())
 
-    def _set_spring(self, pitch: float, roll: float) -> None:
-        if self._sent.changed("spring", pitch, FORCE_STEP):
-            _set_condition(self._spring.data.condition, roll, pitch)
+    def _set_spring(
+        self,
+        pitch: float,
+        roll: float,
+        centre_pitch: float = 0.0,
+        centre_roll: float = 0.0,
+    ) -> None:
+        changes = [
+            self._sent.changed("spring", pitch, FORCE_STEP),
+            self._sent.changed("centre_pitch", centre_pitch, FORCE_STEP),
+            self._sent.changed("centre_roll", centre_roll, FORCE_STEP),
+        ]
+        if any(changes):
+            condition = self._spring.data.condition
+            _set_condition(condition, roll, pitch)
+            # Axis 0 is roll (X, positive right), axis 1 is pitch (Y, positive aft).
+            condition.center[0] = _scale_signed(centre_roll)
+            condition.center[1] = _scale_signed(centre_pitch)
             self._update(self._spring)
 
     def _set_vibration(
@@ -281,6 +301,10 @@ def _point_along_pitch(direction: sdl2.SDL_HapticDirection) -> None:
 
 def _scale(strength: float) -> int:
     return round(clamp(strength) * FULL_SCALE)
+
+
+def _scale_signed(fraction: float) -> int:
+    return round(clamp(fraction, -1.0, 1.0) * FULL_SCALE)
 
 
 def _name(joystick: sdl2.SDL_Joystick) -> str:

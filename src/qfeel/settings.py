@@ -46,6 +46,16 @@ class SpringSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class TrimSettings:
+    """Spring centre moved to the trimmed position."""
+
+    pitch_travel: float = field(metadata=_limits(*FRACTION))
+    roll_travel: float = field(metadata=_limits(*FRACTION))
+    invert_pitch: bool
+    invert_roll: bool
+
+
+@dataclass(frozen=True, slots=True)
 class DamperSettings:
     """Permanent damping."""
 
@@ -89,6 +99,7 @@ class Settings:
 
     device: DeviceSettings
     spring: SpringSettings
+    trim: TrimSettings
     damper: DamperSettings
     stall: StallSettings
     taxi: TaxiSettings

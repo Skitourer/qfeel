@@ -53,6 +53,8 @@ def test_integers_are_accepted_for_decimal_settings(tmp_path: Path) -> None:
             "[device] update_rate_hz must be of type int",
         ),
         ("[device]\ngain = true\n", "[device] gain must be a number"),
+        ("[trim]\ninvert_pitch = 1\n", "[trim] invert_pitch must be of type bool"),
+        ("[trim]\npitch_travel = 2\n", "[trim] pitch_travel must be between"),
         ("[taxi]\nfull_speed_kt = 0\n", "[taxi] full_speed_kt must be at least 1"),
         (
             "[spring]\nminimum = 0.9\nmaximum = 0.5\n",

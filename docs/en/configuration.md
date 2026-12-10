@@ -22,6 +22,9 @@ Forces are fractions of the joystick's maximum force, from `0.0` to `1.0`.
 | | `maximum` | 0.85 | centring at full speed |
 | | `full_speed_kt` | 140 | indicated airspeed of the maximum centring |
 | | `roll_ratio` | 0.75 | roll centring relative to pitch |
+| `trim` | `pitch_travel` | 0.4 | stick travel at full elevator trim (fraction of half the travel); 0 disables |
+| | `roll_travel` | 0.3 | same for aileron trim |
+| | `invert_pitch`, `invert_roll` | false | reverse the direction of the trimmed centre |
 | `damper` | `strength` | 0.12 | permanent damping |
 | `stall` | `strength` | 0.45 | stall buffet |
 | | `period_ms` | 70 | buffet period (70 ms ≈ 14 Hz) |
