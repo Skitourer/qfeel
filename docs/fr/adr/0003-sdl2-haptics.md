@@ -1,6 +1,7 @@
 # ADR 0003 – Retour de force via SDL2, avec surveillance
 
-- Statut : acceptée (2026-12)
+- Statut : remplacée par l'[ADR 0007](0007-own-directinput-binding.md) (2026-12) ; la
+  surveillance reste
 - Contexte : les joysticks à retour de force comme le SideWinder Force Feedback 2 se
   pilotent via DirectInput. MSFS réinitialise le périphérique à son démarrage et au
   chargement d'un vol : les effets s'arrêtent sans erreur (les mises à jour réussissent

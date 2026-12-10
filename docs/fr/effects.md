@@ -111,4 +111,5 @@ Un contact ne compte qu'après au moins 1 s en l'air : un rebond donne un nouvel
 MSFS réinitialise le retour de force du joystick à son démarrage et au chargement d'un
 vol ; les effets s'arrêtent alors sans prévenir et le centrage d'origine du manche
 revient. Chaque seconde, qfeel vérifie que ses effets tournent encore et les relance
-sinon ([ADR 0003](adr/0003-sdl2-haptics.md)).
+sinon ([ADR 0003](adr/0003-sdl2-haptics.md),
+[ADR 0007](adr/0007-own-directinput-binding.md)).

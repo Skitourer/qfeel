@@ -7,7 +7,8 @@ flowchart LR
     T -- AircraftState --> M[model.py]
     S[settings.py<br/>config.toml] --> M
     M -- Forces --> J[joystick.py]
-    J -- SDL2 haptics / DirectInput --> STICK[Joystick]
+    J --> DI[directinput.py]
+    DI -- DirectInput --> STICK[Joystick]
     CLI[cli.py] -. boucles .-> SC & M & J
     D[demo.py] -- AircraftState --> M
 ```
@@ -19,7 +20,8 @@ flowchart LR
 | `telemetry.py` | variables lues et leur conversion | unitaires (pur) |
 | `simconnect.py` | liaison ctypes, décodage des messages, recherche de la DLL | unitaires (décodage, recherche) |
 | `demo.py` | scénario du vol de démonstration | unitaires |
-| `joystick.py` | effets SDL2 et surveillance | à la main (`qfeel --demo`) |
+| `joystick.py` | effets et surveillance | à la main (`qfeel --demo`) |
+| `directinput.py` | liaison ctypes au retour de force DirectInput | unitaires (conversions, structures) ; périphérique à la main |
 | `logfiles.py` | noms des journaux, rotation des journaux de debug | unitaires (pur) |
 | `cli.py` | ligne de commande, boucles sur le joystick et le simulateur | à la main (vol réel) |
 

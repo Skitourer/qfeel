@@ -1,6 +1,7 @@
 # ADR 0003 – Force feedback through SDL2 haptics, with a watchdog
 
-- Status: accepted (2026-12)
+- Status: superseded by [ADR 0007](0007-own-directinput-binding.md) (2026-12); the
+  watchdog stays
 - Context: force-feedback sticks such as the SideWinder Force Feedback 2 are driven
   through DirectInput. MSFS resets the device when it starts and when a flight loads:
   effects stop without any error (updates still succeed) and the stick's own centring
