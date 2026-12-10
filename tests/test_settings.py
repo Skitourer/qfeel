@@ -29,8 +29,8 @@ def test_default_file_is_valid_toml() -> None:
 
 
 def test_user_file_overrides_only_its_settings(tmp_path: Path) -> None:
-    settings = load_settings(write(tmp_path, "[spring]\nmaximum = 0.6\n"))
-    assert settings.spring.maximum == 0.6
+    settings = load_settings(write(tmp_path, "[spring]\nmaximum = 0.7\n"))
+    assert settings.spring.maximum == 0.7
     assert settings.spring.minimum == 0.15
 
 

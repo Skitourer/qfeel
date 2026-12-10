@@ -17,7 +17,7 @@ product_id = 0x001B
 # Centring force when stopped and at low speed.
 minimum = 0.15
 # Centring force at full speed.
-maximum = 0.85
+maximum = 0.6
 # Indicated airspeed (knots) at which the centring force reaches its maximum.
 full_speed_kt = 140
 # Roll centring relative to pitch (ailerons are usually lighter than the elevator).
@@ -26,7 +26,7 @@ roll_ratio = 0.75
 [g_load]
 # Pitch centring added per G away from 1 G (pull-up, steep turn, push-over).
 # At 2 G the pitch centring grows by this much; 0 disables the effect.
-stiffness_per_g = 0.15
+stiffness_per_g = 0.25
 
 [trim]
 # Stick travel from the middle, as a fraction of half the travel, when the trim is at
