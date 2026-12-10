@@ -7,7 +7,8 @@ flowchart LR
     T -- AircraftState --> M[model.py]
     S[settings.py<br/>config.toml] --> M
     M -- Forces --> J[joystick.py]
-    J -- SDL2 haptics / DirectInput --> STICK[Joystick]
+    J --> DI[directinput.py]
+    DI -- DirectInput --> STICK[Joystick]
     CLI[cli.py] -. loops .-> SC & M & J
     D[demo.py] -- AircraftState --> M
 ```
@@ -19,7 +20,8 @@ flowchart LR
 | `telemetry.py` | variables read and their conversion | unit (pure) |
 | `simconnect.py` | ctypes binding, message parser, DLL lookup | unit (parser, lookup) |
 | `demo.py` | demo flight scenario | unit |
-| `joystick.py` | SDL2 effects and watchdog | by hand (`qfeel --demo`) |
+| `joystick.py` | effects and watchdog | by hand (`qfeel --demo`) |
+| `directinput.py` | ctypes binding to DirectInput force feedback | unit (conversions, layouts); device by hand |
 | `logfiles.py` | log file names, debug log rotation | unit (pure) |
 | `cli.py` | command line, loops over devices and simulator | by hand (real flight) |
 

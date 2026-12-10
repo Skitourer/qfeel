@@ -105,4 +105,4 @@ not.
 MSFS resets the joystick's force feedback when it starts and when a flight loads; the
 effects then stop silently and the stick's own centring comes back. Once per second
 qfeel checks that its effects still run and restarts them otherwise
-([ADR 0003](adr/0003-sdl2-haptics.md)).
+([ADR 0003](adr/0003-sdl2-haptics.md), [ADR 0007](adr/0007-own-directinput-binding.md)).

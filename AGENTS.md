@@ -250,7 +250,7 @@ approved. An approval covers the proposed action only.
   come with the settings application (Rust version, ADR 0001).
 - **Documentation site**: Zensical (MkDocs successor, same Material look) instead of
   MkDocs Material, one build per language (ADR 0005). No generated API reference.
-- **Coverage**: `joystick.py` (SDL2 hardware) and `cli.py` (loops over devices and the
+- **Coverage**: `joystick.py` (force-feedback hardware) and `cli.py` (loops over devices and the
   simulator) are excluded from coverage and tested by hand (`qfeel --demo`, a real
   flight); every rule they apply lives in tested pure modules.
 
@@ -261,7 +261,7 @@ approved. An approval covers the proposed action only.
 Dynamic force feedback for Microsoft Flight Simulator 2024 on DirectInput
 force-feedback joysticks (Microsoft SideWinder Force Feedback 2 first). Reads the user's
 aircraft through SimConnect (own ctypes binding, ADR 0002), computes forces (pure model)
-and drives the stick through SDL2 haptics (ADR 0003). Windows only. Python first, Rust
+and drives the stick through its own DirectInput binding (ADR 0007). Windows only. Python first, Rust
 port planned with a settings application (ADR 0001).
 
 ### Commands
@@ -289,7 +289,8 @@ src/qfeel/
   default_config.toml default values and commented template
   telemetry.py        simulation variables read and their conversion (pure)
   simconnect.py       ctypes binding to SimConnect.dll, message parser, DLL lookup
-  joystick.py         SDL2 haptic effects, watchdog against MSFS resets (hardware)
+  directinput.py      ctypes binding to DirectInput force feedback
+  joystick.py         force-feedback effects, watchdog against MSFS resets (hardware)
   demo.py             demo flight scenario
   logfiles.py         log file names and debug log rotation (pure)
   cli.py              command line and loops (adapter)

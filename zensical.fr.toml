@@ -23,6 +23,7 @@ nav = [
       { "ADR 0004" = "adr/0004-settings-in-a-toml-file.md" },
       { "ADR 0005" = "adr/0005-zensical-one-build-per-language.md" },
       { "ADR 0006" = "adr/0006-release-please-with-a-github-app.md" },
+      { "ADR 0007" = "adr/0007-own-directinput-binding.md" },
   ] },
 ]
 

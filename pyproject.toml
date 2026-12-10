@@ -18,12 +18,9 @@ classifiers = [
   "Operating System :: Microsoft :: Windows",
   "Environment :: Console",
 ]
-# SDL2 drives the force-feedback effects (ADR 0003). SimConnect is reached through
-# our own ctypes binding, not a library (ADR 0002).
-dependencies = [
-  "pysdl2>=0.9.17",
-  "pysdl2-dll>=2.30",
-]
+# No dependency: SimConnect and DirectInput are reached through our own ctypes
+# bindings (ADR 0002, ADR 0007).
+dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/Skitourer/qfeel"
