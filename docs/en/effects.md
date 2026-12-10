@@ -62,7 +62,9 @@ the simulator already reports almost zero):
 strength = touchdown.strength × max(0.25, min(1, sink rate / full_rate_fpm))
 ```
 
-A bounce gives one jolt per contact.
+A contact counts only after at least 1 s in the air: a bounce gives a new jolt, but
+the quick wheel contacts that MSFS reports every 0.3 to 0.5 s after a firm landing do
+not.
 
 ## Coexistence with MSFS
 

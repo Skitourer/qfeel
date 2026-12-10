@@ -83,7 +83,9 @@ def test_touchdown_jolt_scales_with_sink_rate(settings: Settings) -> None:
 
 
 def test_roll_spring_is_lighter_than_pitch(settings: Settings) -> None:
-    forces = ForceModel(settings).update(state(airspeed=100, on_ground=False))
+    forces = ForceModel(settings).update(
+        state(airspeed=100, on_ground=False), now_s=0.0
+    )
     assert forces.spring_roll == pytest.approx(
         forces.spring_pitch * settings.spring.roll_ratio
     )
@@ -91,16 +93,18 @@ def test_roll_spring_is_lighter_than_pitch(settings: Settings) -> None:
 
 def test_stall_buffet_only_in_flight(settings: Settings) -> None:
     model = ForceModel(settings)
-    assert model.update(state(stall_warning=True)).stall_buffet == 0
-    airborne = model.update(state(airspeed=50, on_ground=False, stall_warning=True))
+    assert model.update(state(stall_warning=True), now_s=0.0).stall_buffet == 0
+    airborne = model.update(
+        state(airspeed=50, on_ground=False, stall_warning=True), now_s=1.0
+    )
     assert airborne.stall_buffet == settings.stall.strength
 
 
 def test_touchdown_fires_once_with_last_airborne_sink_rate(settings: Settings) -> None:
     model = ForceModel(settings)
-    model.update(state(airspeed=70, on_ground=False, vertical_speed=-300))
-    landing = model.update(state(airspeed=65, ground_speed=65))
-    rolling = model.update(state(airspeed=60, ground_speed=60))
+    model.update(state(airspeed=70, on_ground=False, vertical_speed=-300), now_s=0.0)
+    landing = model.update(state(airspeed=65, ground_speed=65), now_s=10.0)
+    rolling = model.update(state(airspeed=60, ground_speed=60), now_s=10.1)
     assert landing.touchdown_jolt == pytest.approx(touchdown_jolt(300, settings))
     assert model.last_touchdown_rate_fpm() == -300
     assert rolling.touchdown_jolt == 0
@@ -108,9 +112,34 @@ def test_touchdown_fires_once_with_last_airborne_sink_rate(settings: Settings) -
 
 def test_no_touchdown_without_sink_rate(settings: Settings) -> None:
     model = ForceModel(settings)
-    model.update(state(airspeed=40, on_ground=False, vertical_speed=-20))
-    assert model.update(state(airspeed=40, ground_speed=40)).touchdown_jolt == 0
+    model.update(state(airspeed=40, on_ground=False, vertical_speed=-20), now_s=0.0)
+    assert (
+        model.update(state(airspeed=40, ground_speed=40), now_s=10.0).touchdown_jolt
+        == 0
+    )
+
+
+def test_quick_bounces_give_a_single_jolt(settings: Settings) -> None:
+    # Recorded in MSFS 2024: after a firm landing the wheels leave and touch the ground
+    # again every 0.3 to 0.5 s, which fired a dozen jolts in a few seconds.
+    model = ForceModel(settings)
+    model.update(state(airspeed=70, on_ground=False, vertical_speed=-480), now_s=0.0)
+    first = model.update(state(airspeed=60, ground_speed=72), now_s=10.0)
+    model.update(state(airspeed=59, on_ground=False, vertical_speed=-330), now_s=10.25)
+    bounce = model.update(state(airspeed=58, ground_speed=70), now_s=10.6)
+    assert first.touchdown_jolt > 0
+    assert bounce.touchdown_jolt == 0
+
+
+def test_bounce_after_a_long_hop_gives_a_new_jolt(settings: Settings) -> None:
+    model = ForceModel(settings)
+    model.update(state(airspeed=70, on_ground=False, vertical_speed=-480), now_s=0.0)
+    model.update(state(airspeed=60, ground_speed=72), now_s=10.0)
+    model.update(state(airspeed=59, on_ground=False, vertical_speed=-570), now_s=10.25)
+    bounce = model.update(state(airspeed=55, ground_speed=66), now_s=14.0)
+    assert bounce.touchdown_jolt == pytest.approx(touchdown_jolt(570, settings))
 
 
 def test_no_touchdown_when_starting_on_the_ground(settings: Settings) -> None:
-    assert ForceModel(settings).update(state(vertical_speed=-500)).touchdown_jolt == 0
+    forces = ForceModel(settings).update(state(vertical_speed=-500), now_s=0.0)
+    assert forces.touchdown_jolt == 0

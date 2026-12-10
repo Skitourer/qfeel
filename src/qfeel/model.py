@@ -24,6 +24,10 @@ TAXI_FAST_PERIOD_MS = 40
 TOUCHDOWN_MIN_SINK_FPM = 50.0
 # Smallest jolt as a share of the strongest one: even a smooth landing is felt.
 TOUCHDOWN_MIN_SHARE = 0.25
+# Shortest time in the air before a ground contact counts as a new touchdown. After a
+# firm landing MSFS 2024 reports the wheels leaving and touching the ground every 0.3
+# to 0.5 s (recorded in a flight log); a real bounce stays airborne for seconds.
+TOUCHDOWN_MIN_AIRBORNE_S = 1.0
 
 
 def clamp(value: float, low: float = 0.0, high: float = 1.0) -> float:
@@ -94,9 +98,10 @@ class ForceModel:
         self._settings = settings
         self._was_on_ground = True
         self._last_airborne_vertical_speed_fpm = 0.0
+        self._airborne_since_s = 0.0
 
-    def update(self, state: AircraftState) -> Forces:
-        """Return the forces for ``state`` and update the touchdown detection."""
+    def update(self, state: AircraftState, *, now_s: float) -> Forces:
+        """Return the forces for ``state`` read at ``now_s`` (monotonic seconds)."""
         settings = self._settings
         spring = spring_strength(state.indicated_airspeed_kt, settings)
         rumble, rumble_period = taxi_rumble(state, settings)
@@ -107,8 +112,10 @@ class ForceModel:
             stall_buffet=settings.stall.strength if stalling else 0.0,
             taxi_rumble=rumble,
             taxi_period_ms=rumble_period,
-            touchdown_jolt=self._touchdown(state),
+            touchdown_jolt=self._touchdown(state, now_s),
         )
+        if self._was_on_ground and not state.on_ground:
+            self._airborne_since_s = now_s
         self._was_on_ground = state.on_ground
         if not state.on_ground:
             self._last_airborne_vertical_speed_fpm = state.vertical_speed_fpm
@@ -118,11 +125,16 @@ class ForceModel:
         """Vertical speed of the last airborne update (negative when descending)."""
         return self._last_airborne_vertical_speed_fpm
 
-    def _touchdown(self, state: AircraftState) -> float:
+    def _touchdown(self, state: AircraftState, now_s: float) -> float:
         # The vertical speed at contact is the last one read in the air: on the ground
         # the simulator already reports a sink rate close to zero.
         sink_rate = -self._last_airborne_vertical_speed_fpm
         just_landed = state.on_ground and not self._was_on_ground
-        if just_landed and sink_rate > TOUCHDOWN_MIN_SINK_FPM:
+        airborne_s = now_s - self._airborne_since_s
+        if (
+            just_landed
+            and sink_rate > TOUCHDOWN_MIN_SINK_FPM
+            and airborne_s >= TOUCHDOWN_MIN_AIRBORNE_S
+        ):
             return touchdown_jolt(sink_rate, self._settings)
         return 0.0

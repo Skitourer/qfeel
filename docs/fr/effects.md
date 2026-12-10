@@ -65,7 +65,9 @@ vol (au sol, le simulateur indique déjà presque zéro) :
 force = touchdown.strength × max(0.25, min(1, taux de chute / full_rate_fpm))
 ```
 
-Un rebond donne un à-coup par contact.
+Un contact ne compte qu'après au moins 1 s en l'air : un rebond donne un nouvel
+à-coup, mais pas les contacts rapides des roues que MSFS signale toutes les 0,3 à
+0,5 s après un atterrissage ferme.
 
 ## Cohabitation avec MSFS
 
