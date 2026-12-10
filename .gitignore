@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.env
+*.log
+# Documentation site built by `uv run poe docs`
+site/
+# SimConnect.dll belongs to Microsoft and is not redistributed (ADR 0002)
+SimConnect.dll

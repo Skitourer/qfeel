@@ -1,0 +1,52 @@
+# qfeel settings.
+#
+# Forces are fractions of the joystick's maximum force, from 0.0 (none) to 1.0 (full).
+# Any setting left out keeps the value shown here. Restart qfeel after a change.
+
+[device]
+# Overall gain applied by the joystick to every effect.
+gain = 0.8
+# How many times per second forces are updated.
+update_rate_hz = 30
+# Preferred joystick (USB vendor and product ids). Default: Microsoft SideWinder
+# Force Feedback 2. If it is not found, the first force-feedback joystick is used.
+vendor_id = 0x045E
+product_id = 0x001B
+
+[spring]
+# Centring force when stopped and at low speed.
+minimum = 0.15
+# Centring force at full speed.
+maximum = 0.85
+# Indicated airspeed (knots) at which the centring force reaches its maximum.
+full_speed_kt = 140
+# Roll centring relative to pitch (ailerons are usually lighter than the elevator).
+roll_ratio = 0.75
+
+[damper]
+# Permanent damping: makes the stick feel heavier when moved quickly.
+strength = 0.12
+
+[stall]
+# Buffet when the stall warning sounds.
+strength = 0.45
+# Buffet period in milliseconds (70 ms is about 14 Hz).
+period_ms = 70
+
+[taxi]
+# Ground rumble at full speed.
+strength = 0.22
+# Ground speed (knots) at which the rumble is strongest and fastest.
+full_speed_kt = 60
+
+[touchdown]
+# Strongest jolt at touchdown.
+strength = 0.9
+# Sink rate (feet per minute) that gives the strongest jolt.
+full_rate_fpm = 600
+
+[simulator]
+# Full path to SimConnect.dll. Empty: looked up in the MSFS SDK
+# (MSFS2024_SDK or MSFS_SDK environment variable), next to qfeel, then in the
+# current folder.
+simconnect_dll = ""
