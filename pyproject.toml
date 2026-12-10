@@ -1,6 +1,6 @@
 [project]
 name = "qfeel"
-version = "0.0.0"
+version = "0.1.0"
 description = "Dynamic force feedback for Microsoft Flight Simulator 2024 on force-feedback joysticks (SideWinder Force Feedback 2 and other DirectInput sticks)."
 readme = "README.md"
 requires-python = ">=3.12"
